@@ -140,10 +140,15 @@ fn switching_tabs_mid_drag_cancels_the_files_resize_for_both_tabs() {
 		let ui = &session.app().ui;
 		ui.rect_now(ui.query_all(".ft.on").unwrap()[0]).raw().w
 	};
+	let side = session.app().session.settings.file_tree.side;
 	let ui = &session.app().ui;
 	let handle = ui.query_all(".ft-grip").unwrap()[0];
 	let grip = ui.rect_now(handle).raw().center();
-	let (x, y) = (grip.x + 60.0, grip.y);
+	let dx = match side {
+		FilesSide::Left => 60.0,
+		FilesSide::Right => -60.0,
+	};
+	let (x, y) = (grip.x + dx, grip.y);
 	run(&mut session, &format!("down {} {y}", grip.x));
 	run(&mut session, &format!("move {x} {y}"));
 	assert_eq!(width(&mut session), 380.0, "the grip moved before switching tabs");
